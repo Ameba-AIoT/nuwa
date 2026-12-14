@@ -19,22 +19,22 @@ manifest:
     - name: hal_realtek
       repo-path: nuwa_hal_realtek
       path: modules/hal/realtek
-      revision: 1fcfc1b261b1d1252901d2a439c8b795e94a7ec5
+      revision: ecac32e88e3c521e9d95dfc5d6acfdedfbe79938
       west-commands: west/west-commands.yml
     - name: nuwa_lib
       path: modules/hal/realtek/zephyr/blobs/ameba
-      revision: 878bb125ef4fea70f98ac92026fa03090b87d5e7
+      revision: c2edf0bf6377b18cd42fd3c23d6c17a7a56ae029
     - name: nuwa-mcuboot
       path: bootloader/mcuboot
-      revision: 029c1a882bb9063cd70bb0a676de0d4740d12d9f
+      revision: d93758b0ba5722c5f73a40a5b4b421187bb16719
     - name: tf-m
       path: modules/tee/tf-m/trusted-firmware-m
       repo-path: nuwa-trusted-firmware-m
-      revision: 86db7f800b4b7a908cce7ba7ff69efc995c1d63b
+      revision: 9a7b1df0578e0056b12d05777485e387b3427a7e
     - name: psa-arch-tests
       path: modules/tee/tf-m/psa-arch-tests
       repo-path: nuwa-psa-arch-tests
-      revision: 5677c9e7254485fed935c28b784217e1bcd46395
+      revision: cc525e99bb55c607fe013cc0aaad47d38e8a8a17
     - name: tf-a
       path: modules/tee/tf-a/trusted-firmware-a
       repo-path: nuwa-trusted-firmware-a
@@ -45,11 +45,11 @@ manifest:
       revision: 4bf24d50859c45415813deece82d97b192820466
     - name: nuwa_tools
       path: tools
-      revision: 01c6d464079b4f5a2730c0264fefde71a6323db6
+      revision: ce29c2ee6356b786b476f684eb9b62cebc420e61
     - name: zephyr
       path: zephyr
       # west-commands: scripts/west-commands.yml
-      revision: 12f06b090bbb7d25c497827fff2f120097024845
+      revision: 9480455531b3d117457d1c6f8cf78535cb076117
       import:
         name-allowlist:
           - cmsis
@@ -60,6 +60,7 @@ manifest:
           - fatfs
           - mbedtls
           - mbedtls-3.6
+          - picolibc
           - zcbor
           - tf-m-tests
           - tf-psa-crypto
