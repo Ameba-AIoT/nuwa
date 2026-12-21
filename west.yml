@@ -19,18 +19,18 @@ manifest:
     - name: hal_realtek
       repo-path: nuwa_hal_realtek
       path: modules/hal/realtek
-      revision: ecac32e88e3c521e9d95dfc5d6acfdedfbe79938
+      revision: bf9fe624ad0097c2b4ae7535091001d8c773a648
       west-commands: west/west-commands.yml
     - name: nuwa_lib
       path: modules/hal/realtek/zephyr/blobs/ameba
-      revision: c2edf0bf6377b18cd42fd3c23d6c17a7a56ae029
+      revision: f5d45b608b14080558182ed963278e7c46a6ec92
     - name: nuwa-mcuboot
       path: bootloader/mcuboot
       revision: d93758b0ba5722c5f73a40a5b4b421187bb16719
     - name: tf-m
       path: modules/tee/tf-m/trusted-firmware-m
       repo-path: nuwa-trusted-firmware-m
-      revision: 9a7b1df0578e0056b12d05777485e387b3427a7e
+      revision: 7c3639e2bea72d01387e2b6b7f0a1f8ce3c3cffa
     - name: psa-arch-tests
       path: modules/tee/tf-m/psa-arch-tests
       repo-path: nuwa-psa-arch-tests
@@ -45,11 +45,11 @@ manifest:
       revision: 4bf24d50859c45415813deece82d97b192820466
     - name: nuwa_tools
       path: tools
-      revision: ce29c2ee6356b786b476f684eb9b62cebc420e61
+      revision: 5dee0ea9c0d49c2eec2b590a691443455fa26c39
     - name: zephyr
       path: zephyr
       # west-commands: scripts/west-commands.yml
-      revision: 9480455531b3d117457d1c6f8cf78535cb076117
+      revision: c068e419895683dd2928179fba8752b66449aa33
       import:
         name-allowlist:
           - cmsis
