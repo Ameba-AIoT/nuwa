@@ -19,14 +19,14 @@ manifest:
     - name: hal_realtek
       repo-path: nuwa_hal_realtek
       path: modules/hal/realtek
-      revision: bf9fe624ad0097c2b4ae7535091001d8c773a648
+      revision: 685d5fe6f5f6e5dcbc258d145d9cb81dd37cf95e
       west-commands: west/west-commands.yml
     - name: nuwa_lib
       path: modules/hal/realtek/zephyr/blobs/ameba
-      revision: f5d45b608b14080558182ed963278e7c46a6ec92
+      revision: e5d352df5f47c0778a3d1323221f730a314a5600
     - name: nuwa-mcuboot
       path: bootloader/mcuboot
-      revision: d93758b0ba5722c5f73a40a5b4b421187bb16719
+      revision: b79dd4a722b94717fc59c5ccddadcb6c035f0f21
     - name: tf-m
       path: modules/tee/tf-m/trusted-firmware-m
       repo-path: nuwa-trusted-firmware-m
@@ -38,18 +38,18 @@ manifest:
     - name: tf-a
       path: modules/tee/tf-a/trusted-firmware-a
       repo-path: nuwa-trusted-firmware-a
-      revision: 775bb9adc31aac8dc604751d64178b8dde0f46ec
+      revision: 24112c83b8829b22cb766713445a4bb8b1931840
     - name: lvgl
       path: modules/lib/gui/lvgl
       repo-path: lvgl-zephyr
       revision: 4bf24d50859c45415813deece82d97b192820466
     - name: nuwa_tools
       path: tools
-      revision: 5dee0ea9c0d49c2eec2b590a691443455fa26c39
+      revision: 7bdfcb257263a12f27e37cabca457bbb5cbd6253
     - name: zephyr
       path: zephyr
       # west-commands: scripts/west-commands.yml
-      revision: c068e419895683dd2928179fba8752b66449aa33
+      revision: 71ddc5972287b4d67faf8fd2a5a6e7f197eb5241
       import:
         name-allowlist:
           - cmsis
