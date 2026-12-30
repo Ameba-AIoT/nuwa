@@ -19,7 +19,7 @@ manifest:
     - name: hal_realtek
       repo-path: nuwa_hal_realtek
       path: modules/hal/realtek
-      revision: 685d5fe6f5f6e5dcbc258d145d9cb81dd37cf95e
+      revision: 172d8ea6a4ebc81aa4b74913b12deae3e7a46feb
       west-commands: west/west-commands.yml
     - name: nuwa_lib
       path: modules/hal/realtek/zephyr/blobs/ameba
@@ -30,7 +30,7 @@ manifest:
     - name: tf-m
       path: modules/tee/tf-m/trusted-firmware-m
       repo-path: nuwa-trusted-firmware-m
-      revision: 7c3639e2bea72d01387e2b6b7f0a1f8ce3c3cffa
+      revision: 05622d181df9a5d289f2a560fc5880437db91e25
     - name: psa-arch-tests
       path: modules/tee/tf-m/psa-arch-tests
       repo-path: nuwa-psa-arch-tests
@@ -45,11 +45,11 @@ manifest:
       revision: 4bf24d50859c45415813deece82d97b192820466
     - name: nuwa_tools
       path: tools
-      revision: 7bdfcb257263a12f27e37cabca457bbb5cbd6253
+      revision: b5981fd74bbb2a0efc62f58d13e24d90ceacc173
     - name: zephyr
       path: zephyr
       # west-commands: scripts/west-commands.yml
-      revision: 71ddc5972287b4d67faf8fd2a5a6e7f197eb5241
+      revision: 75997dc9272f660d565535d038bf9eeea6a88a60
       import:
         name-allowlist:
           - cmsis
@@ -71,4 +71,4 @@ manifest:
 # the cmsis/realtek/zephyr need to be a .git by west and cmake.
 
   self:
-    path: manifests
+    path: zsdk
