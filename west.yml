@@ -44,8 +44,9 @@ manifest:
       repo-path: lvgl-zephyr
       revision: 4bf24d50859c45415813deece82d97b192820466
     - name: nuwa_tools
+      west-commands: meta_tools/scripts/west-commands.yml
       path: tools
-      revision: b5981fd74bbb2a0efc62f58d13e24d90ceacc173
+      revision: 8e627e3cbbf652c85b74b0541fb15ce59ab49008
     - name: zephyr
       path: zephyr
       # west-commands: scripts/west-commands.yml
