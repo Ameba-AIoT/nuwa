@@ -1,0 +1,27 @@
+/*
+ * Copyright (c) 2024 Realtek Semiconductor Corp.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * MSC media of a board without an SD host (RTL8721Dx). The boards with one take the SD card,
+ * see boards/<board>.overlay, which replaces this file.
+ */
+/ {
+	aliases {
+		msc-disk = &ramdisk0;
+	};
+
+	/* 96 KiB RAM disk exposed to the USB host */
+	ramdisk0: ramdisk0 {
+		compatible = "zephyr,ram-disk";
+		disk-name = "RAM";
+		sector-size = <512>;
+		sector-count = <192>;
+	};
+};
+
+&usb {
+	status = "okay";
+};

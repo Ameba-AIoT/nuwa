@@ -1,0 +1,220 @@
+.. zephyr:code-sample:: ameba-usbd-composite-hid-uac
+   :name: Ameba USB HID and Audio composite device
+
+   Combine Type-C headset buttons and a USB Audio Class function in one device.
+
+Overview
+********
+
+In this application, Ameba is designed as a USB Type-C headset: a USB UAC and HID composite device. The USB host recognizes Ameba as an audio speaker (and a microphone with the record option) plus the standard headset buttons on the HID Consumer Control page, Play/Pause, Volume Up/Down, Voice Command and Mute, as the Android USB headset specification defines. They work with the inbox drivers of Windows, macOS, Linux, Android and iOS, no vendor tool is needed.
+
+The interfaces are laid out as on a Type-C headset: the UAC interfaces come first, the HID button interface last.
+
+Requirements
+************
+
+Supported boards:
+
+* ``rtl8721f_evb``
+* ``rtl8730e_evb``
+* ``rtl872xda_evb``
+
+Hardware:
+
+None
+
+Building and Running
+********************
+
+Build the application with the nuwa meta tool, e.g. for ``rtl8721f_evb``:
+
+.. code-block:: console
+
+   ./nuwa.py build -b rtl8721f_evb -a zsdk/samples/usb/usbd_composite_hid_uac
+
+Replace the board with any of the supported boards listed in Requirements.
+
+Sample Output
+*************
+
+#. Reset the board, following log shall be printed on the LOGUART console. The test PASSes only if the lines below show up and no error level log (``-E``) is reported:
+
+   .. code-block:: console
+
+      [COMP-I] USBD HID+UAC comp demo start
+      [USBD-A] INIT
+      [COMP-I] ATTACHED
+
+   Notes:
+
+   * ``[USBD-A] INIT`` comes from the USB device core, not from the example.
+   * ``[COMP-I] ATTACHED`` is printed once the USB host has enumerated the device, so it only shows up after the cable is connected.
+   * On RTL8721F (``rtl8721f_evb``) an extra ``[USB-I] UPHY para from ...`` line is printed by the USB HAL before ``[USBD-A] INIT``.
+
+#. Connect the USB port of Ameba board to USB UAC HID host (for example PC) with USB cable.
+
+#. After the USB Audio driver is successfully loaded, USB host end will recognize Ameba as an audio device.
+
+#. Once the host selects an audio format and starts the stream, the playback worker brings up the audio track and following log is printed:
+
+   .. code-block:: console
+
+      [COMP-I] Audio track demo begin
+      [COMP-I] Audio ch:2,rate:48000,bits=16
+      [COMP-I] Track buf size:<value>
+      [COMP-I] UAC stop 0
+
+   The reported channel count, sample rate and bit width shall match the format selected on the host side: playback is 44.1 kHz or 48 kHz, 2 channels, 16-bit with the default ``UAC`` menu. ``Track buf size`` is printed once the local playback stream is started; if the audio framework reports no minimum size, ``Track buf resize to <value>`` is printed before it. The board plays 2 channels: a stereo stream is played as is, and with ``COMP_UAC_DEMUX_CH_DEBUG`` set to 1 in ``example_usbd_composite_hid_uac.c`` (default) a stream of 4 or more channels is cut down to its front left and right channels; set it to 0 to hand every channel to the audio framework. On nuwa the RTL8730E (``rtl8730e_evb``) plays to the line out of the audio codec, the speaker connector of the EVB through the amplifier enabled by PB19, see ``boards/rtl8730e_evb.overlay``; 16-bit and 32-bit streams are played, a 24-bit stream is refused by the audio track. The host volume and mute scale the data on the board. The playback data path itself prints no log. Every mute/volume change issued by the host prints ``[COMP-I] Mute:<0|1> vol:<dB> dB`` (``Mute:<0|1>`` or ``Vol:<dB> dB`` while the host has set only one of the two), the volume in whole dB, see ``status``.
+
+   On RTL8721F (``rtl8721f_evb``) and RTL8721Dx (``rtl872xda_evb``), which have no audio codec driver on nuwa, no local playback stream is opened: ``[COMP-W] No local playback, count only`` is printed in place of ``Track buf size``, then a ``[COMP-I] Audio track get <len> <total>`` line every 10 s, ``<total>`` shall keep growing while the host plays.
+
+   Play music on a PC, with a speaker on the RTL8730E line out, sound will come out
+
+   .. code-block:: console
+
+      - Open the OS Sound Bar, enable the Realtek HID+UAC Composite Device speaker device if it is disabled. Locate the device in the Device Manager and enable it manually.
+      - Open the OS Sound Bar, set Realtek HID+UAC Composite Device Speaker as default device.
+      - Open the Sound Control Panel, select the Realtek HID+UAC Composite Device Speaker -- configure the speakers -- choose a specific channel setup -- finalize the configuration, and then click Test.
+      - With a speaker on the RTL8730E line out, sound will play.
+
+   On a Linux PC, find the card with ``aplay -l`` / ``arecord -l`` (``Realtek HID+UAC Composite Device``), then play a file or a test tone on it:
+
+   .. code-block:: console
+
+      aplay -D plughw:<card>,0 test.wav
+      speaker-test -D plughw:<card>,0 -c 2 -r 48000 -F S16_LE -t sine
+
+   Change the volume or mute the ``Realtek HID+UAC Composite Device`` card in ``alsamixer -c <card>``, each change prints ``[COMP-I] Mute:<0|1> vol:<dB> dB``, the volume in whole dB, see ``status``.
+
+   With the record option built (``CONFIG_USBD_UAC_RECORD=y``, on by default), on any supported SoC, the microphone streams 16 kHz, 2 channels, 16-bit. The following guide demonstrates how to capture and verify the recording data path using Windows 11 and Audacity as the test environment.
+
+   .. code-block:: console
+
+      - Configure Recording Software: Launch Audacity. Navigate to Audio Setup > Recording Device and select the target device: Microphone (Realtek HID+UAC Composite Device).
+      - Initialize Data Stream: Click the Record button on the Audacity toolbar to prepare the Host to receive audio frames.
+      - Execute Test Command: In the device's serial console (UART), execute "AT+USBDHIDUAC=record,1" command to start data transmission, "AT+USBDHIDUAC=record,0" stops it.
+      - Verify Output: Audacity receives the spoken word "Realtek" repeated once per second. Stop, then play back the track: each repetition shall sound the same, a click, a gap or a pitch shift indicates lost or misplaced packets.
+
+   On a Linux PC, start the capture first, then trigger the replay on the board:
+
+   .. code-block:: console
+
+      arecord -D plughw:<card>,0 -c 2 -r 16000 -f S16_LE -d 10 rec.wav     # on the PC
+      AT+USBDHIDUAC=record,1                                                  # on the board
+      aplay rec.wav                                                           # on the PC, the looping clip shall be heard
+
+   Switching the record on prints:
+
+   .. code-block:: console
+
+      [COMP-I] Record on
+      [COMP-I] UAC record start
+
+   Before the host configured the device the command fails with ``[COMP-W] Host not connected``.
+
+#. Headset button check: type the commands below in the LOGUART console, each clicks one button (press, then release), the host reacts as to the buttons of a Type-C headset:
+
+   .. code-block:: console
+
+      AT+USBDHIDUAC=vol,up         # Volume Up: the OS volume bar pops up and the volume goes up
+      AT+USBDHIDUAC=vol,down       # Volume Down
+      AT+USBDHIDUAC=mute           # Mute toggle
+      AT+USBDHIDUAC=play           # Play/Pause the media player, on a phone it also answers / hangs up a call
+      AT+USBDHIDUAC=voice          # Voice Command: launches the voice assistant on Android, ignored by most PCs
+
+   A headset that lacks a button just never reports it, the host needs nothing more.
+
+   On a Linux PC, run ``sudo evtest`` and select the event device of ``Realtek HID+UAC Composite Device``: each command prints a press (value 1) then a release (value 0) of ``KEY_PLAYPAUSE``, ``KEY_VOLUMEUP``, ``KEY_VOLUMEDOWN``, ``KEY_VOICECOMMAND`` or ``KEY_MUTE``.
+
+#. Hotplug check: the example tears down and re-inits the whole composite stack on every detach, so unplug and re-plug the cable, following log shall be printed for each cycle:
+
+   .. code-block:: console
+
+      [COMP-I] DETACHED
+      [USBD-A] DEINIT
+      [COMP-I] Free heap: 0x<value>
+      [USBD-A] INIT
+      [COMP-I] ATTACHED
+
+   The ``Free heap`` value shall stay stable across cycles, a value that keeps dropping indicates a memory leak.
+
+AT Commands
+***********
+
+.. list-table::
+   :header-rows: 1
+
+   * - Command
+     - Description
+   * - ``AT+USBDHIDUAC=play``
+     - Click the HID Play/Pause key once.
+   * - ``AT+USBDHIDUAC=vol,<up|down>``
+     - Click the HID Volume Up or Volume Down key once; the host adjusts its volume and sets it back, see ``status``.
+   * - ``AT+USBDHIDUAC=mute``
+     - Click the HID Mute key once; the host toggles its mute and sets it back, see ``status``.
+   * - ``AT+USBDHIDUAC=voice``
+     - Click the HID Voice Command key once.
+   * - ``AT+USBDHIDUAC=record[,<0|1|on|off>]``
+     - Switch the microphone (USB IN) replay, which loops a built-in 1 s clip of the spoken word "Realtek" (16 kHz, 2 ch, 16-bit) to the host. No parameter is ``record,1``. Switching on prints ``[COMP-I] Record on``, then ``[COMP-I] UAC record start`` as the stream starts; ``record,0`` prints ``[COMP-I] Record off`` and ``[COMP-I] UAC record stop``. Switching on while on, or off while off, changes nothing. A detach or a stop ends the stream and the switch reads off again. Needs ``CONFIG_USBD_UAC_RECORD=y``, on in the default ``prj.conf``.
+   * - ``AT+USBDHIDUAC=status``
+     - Print the state, one ``key: value`` per line: ``host: configured|not configured``, ``mute: on|off|-`` and ``vol: <-100..0> dB|-inf dB|-`` as last set by the host (``-`` before the host set it), in whole dB. The device reports a -100 dB to 0 dB range in 1 dB steps and scales the data by 10^(dB/20), 0 dB plays the data as is. The host sends dB only: a host volume slider in percent maps its position to dB by a curve of its own, e.g. the audio tapered curve of Windows, so the Windows percent is not a dB value and differs from any percent of the device. Compare dB, e.g. with ``alsamixer`` on Linux, ``record: on|off|not support``.
+   * - ``AT+USBDHIDUAC=help`` or ``AT+USBDHIDUAC=?``
+     - Print the usage, also when the example is not running.
+
+The command is registered whenever the example is built. Subcommands and parameters are case-insensitive.
+
+The device side only clicks HID keys: the host owns the playback volume and mute and decides what a key does. Compare with the host example ``usbh_composite_hid_uac``:
+
+.. list-table::
+   :header-rows: 1
+
+   * - To
+     - On the host (``AT+USBHHIDUAC``)
+     - On this device (``AT+USBDHIDUAC``)
+   * - Raise / lower the volume
+     - ``vol,up`` / ``vol,down``, or ``vol,<0..100>``
+     - ``vol,up`` / ``vol,down``: sends Volume Up / Down, the host adjusts
+   * - Mute
+     - ``mute[,<0|1|on|off>]``: sets, or toggles without a value
+     - ``mute``: sends Mute, the host toggles
+   * - Play / pause
+     - ``play,<0|1|on|off>``: switches the host playback
+     - ``play``: sends Play/Pause, the host application decides
+   * - Microphone
+     - ``record,<0|1|on|off>``: switches the host capture
+     - ``record[,<0|1|on|off>]``: switches the clip streamed to the host
+   * - State
+     - ``status``
+     - ``status``
+
+Errors
+******
+
+.. list-table::
+   :header-rows: 1
+
+   * - Output
+     - Cause
+   * - usage, ``ERROR: -2``
+     - No parameter
+   * - ``[COMP-E] Not running``, ``ERROR: -7``
+     - The example is not running
+   * - ``[COMP-E] Invalid cmd: <cmd>, try AT+USBDHIDUAC=help``, ``ERROR: -2``
+     - Unknown subcommand
+   * - ``[COMP-W] Host not connected``, ``ERROR: -7``
+     - A subcommand other than ``status`` before the host configured the device
+   * - ``[COMP-E] Usage: AT+USBDHIDUAC=<syntax>``, ``ERROR: -2``
+     - Bad parameters of a subcommand, e.g. ``mute,1``: a key click takes no value
+   * - ``[COMP-E] Not support``, ``ERROR: -2``
+     - ``record`` without the record option
+   * - ``[COMP-E] Key fail <err>``, ``ERROR: -7``
+     - The HID report could not be sent
+   * - ``[COMP-E] Record fail <err>``, ``ERROR: -7``
+     - The record thread could not be woken
+
+Notes
+*****
+
+The example needs the HID device type ``Headset buttons`` (``CONFIG_USBD_HID_HEADSET``), the build stops with an error otherwise. For a vendor defined HID protocol refer to the ``usbd_hid`` example instead.
+
+Windows caches the descriptors of a device per VID/PID. After a firmware update that changes the UAC or HID descriptors (e.g. channel count, microphone enabled or not), uninstall the device in Device Manager (with its driver) and replug it, otherwise the host may keep using the old layout and the audio endpoints do not work.

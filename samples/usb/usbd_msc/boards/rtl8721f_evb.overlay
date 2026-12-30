@@ -1,0 +1,32 @@
+/*
+ * Copyright (c) 2026 Realtek Semiconductor Corp.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * MSC media: the SD card of the board SD socket, exposed to the USB host as is. Replaces
+ * app.overlay (RAM disk) on this board.
+ */
+/ {
+	aliases {
+		msc-disk = &msc_sd;
+	};
+};
+
+&sdhc0 {
+	pinctrl-0 = <&sdhc0_default>;
+	pinctrl-names = "default";
+	cd-gpios = <&gpiob 19 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	status = "okay";
+
+	msc_sd: mmc {
+		compatible = "zephyr,sdmmc-disk";
+		disk-name = "SD";
+		status = "okay";
+	};
+};
+
+&usb {
+	status = "okay";
+};

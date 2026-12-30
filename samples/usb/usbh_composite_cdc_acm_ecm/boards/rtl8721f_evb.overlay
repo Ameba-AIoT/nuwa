@@ -1,0 +1,14 @@
+/*
+ * Copyright (c) 2026 Realtek Semiconductor Corp.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* The network stack takes its random numbers (TCP sequence, DHCP xid) from the TRNG */
+&trng {
+	status = "okay";
+};
+
+&usb {
+	status = "okay";
+};

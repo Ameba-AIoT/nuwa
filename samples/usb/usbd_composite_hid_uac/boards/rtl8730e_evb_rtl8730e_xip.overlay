@@ -1,0 +1,37 @@
+/*
+ * Copyright (c) 2026 Realtek Semiconductor Corp.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Playback to the line out of the internal codec: SPORT0 feeds the codec DAC, which drives the
+ * speaker through the board amplifier, enabled by PB19. Replaces app.overlay on this board.
+ */
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+&pinctrl {
+	/* SPORT0 reaches the codec inside the SoC: no pad is routed */
+	i2s0_codec: i2s0_codec {
+	};
+};
+
+&dma {
+	status = "okay";
+};
+
+&i2s0 {
+	pinctrl-0 = <&i2s0_codec>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+&codec_dac {
+	output = "line-out";
+	amp-gpios = <&gpiob 19 GPIO_ACTIVE_HIGH>;
+	status = "okay";
+};
+
+&usb {
+	status = "okay";
+};

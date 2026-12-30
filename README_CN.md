@@ -57,6 +57,9 @@ ln -sf tools/meta_tools/nuwa.py nuwa.py
 
 # 例如
 ./nuwa.py build -b rtl872xda_evb zephyr/samples/hello_world
+
+# USB 示例在 zsdk/samples/usb
+./nuwa.py build -b rtl8721f_evb zsdk/samples/usb/usbd_cdc_acm
 ```
 
 更新所有仓库到最新版本：

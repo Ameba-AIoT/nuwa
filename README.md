@@ -57,6 +57,9 @@ ln -sf tools/meta_tools/nuwa.py nuwa.py
 
 # e.g.
 ./nuwa.py build -b rtl872xda_evb zephyr/samples/hello_world
+
+# USB examples are in zsdk/samples/usb
+./nuwa.py build -b rtl8721f_evb zsdk/samples/usb/usbd_cdc_acm
 ```
 
 Update all repositories to the latest:
